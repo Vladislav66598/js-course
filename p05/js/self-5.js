@@ -41,3 +41,17 @@ function renderList(products) {
 
 // Вывод каталога на страницу
 document.body.innerHTML += renderList(products)
+
+
+function* numbers() {
+    yield 10;
+    yield 20;
+    yield 30;
+}
+
+const iterator = numbers();
+
+console.log(iterator.next());
+console.log(iterator.next());
+console.log(iterator.next());
+console.log(iterator.next());
