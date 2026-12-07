@@ -18,3 +18,26 @@ main { padding: 8px 32px 24px; }
 .product.active {
     outline: 3px solid #1a73e8;
 }
+
+.product {
+    position: relative;
+}
+
+.tooltip {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background: #333;
+    color: white;
+    padding: 8px;
+    z-index: 10;
+}
+
+#cart {
+    padding: 10px;
+    border: 2px dashed gray;
+}
+.product.dragging {
+    opacity: 0.5;
+}

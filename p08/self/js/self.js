@@ -1,9 +1,9 @@
 let state = {
     products: [
-        { id: 1, name: 'Клавиатура', price: 1250 },
-        { id: 2, name: 'Мышь', price: 790 },
-        { id: 3, name: 'Коврик', price: 430 },
-    ],
+    { id: 1, name: 'Клавиатура', price: 1250, description: 'Механическая, USB' },
+    { id: 2, name: 'Мышь', price: 790, description: 'Оптическая, 6 кнопок' },
+    { id: 3, name: 'Коврик', price: 430, description: 'Тканевый, 300×250 мм' },
+],
     cart: {},
     search: '',
     favorites: []
@@ -17,6 +17,10 @@ function createCard(p) {
     li.dataset.id = p.id
     li.innerHTML = '<span class="name"></span> <button class="minus" data-action="minus">−</button> <input class="qty" type="number" min="0" value="0"> <button class="plus" data-action="plus">+</button> <button data-action="remove">Удалить</button> <button data-action="favorite">В избранное</button>'
     li.querySelector('.name').textContent = `${p.name} ${p.price} ₽`
+    const tooltip = document.createElement('div');
+    tooltip.className = 'tooltip';
+    tooltip.textContent = p.description;
+    li.append(tooltip);
     created++
     return li
 }
@@ -57,6 +61,7 @@ function setState(patch) {
     state = { ...state, ...patch }
     render(state)
 }
+
  
 document.getElementById('list').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-action]')
@@ -86,6 +91,9 @@ render(state)
 
 const search = document.getElementById('search');
 let active = -1;
+let draggedCard = null;
+let startX = 0;
+let startY = 0;
 
 document.addEventListener('keydown', (e) => {
     if (e.key === '/' && document.activeElement !== search) {
@@ -129,4 +137,78 @@ document.addEventListener('keydown', (e) => {
     items[active].classList.add('active');
     console.log('выбран товар', items[active].dataset.id);
 }   
+});
+
+const list = document.getElementById('list');
+let tooltipTimer;
+
+list.addEventListener('pointerover', (e) => {
+    const card = e.target.closest('.product');
+
+    if (!card || card.contains(e.relatedTarget)) return;
+
+    tooltipTimer = setTimeout(() => {
+        card.querySelector('.tooltip').style.display = 'block';
+    }, 300);
+});
+
+list.addEventListener('pointerout', (e) => {
+    const card = e.target.closest('.product');
+
+    if (!card || card.contains(e.relatedTarget)) return;
+
+    clearTimeout(tooltipTimer);
+    card.querySelector('.tooltip').style.display = 'none';
+});
+
+list.addEventListener('pointerdown', (e) => {
+    const card = e.target.closest('.product');
+
+    if (!card || e.target.closest('button, input')) return;
+    draggedCard = card;
+    startX = e.clientX;
+    startY = e.clientY;
+
+    card.setPointerCapture(e.pointerId);
+
+    draggedCard.classList.add('dragging');
+
+    console.log('Начато перетаскивание товара', card.dataset.id);
+});
+
+list.addEventListener('pointermove', (e) => {
+    if (!draggedCard) return;
+
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+
+    draggedCard.style.transform = `translate(${dx}px, ${dy}px)`;
+});
+
+document.addEventListener('pointerup', (e) => {
+    if (!draggedCard) return;
+
+    const cart = document.getElementById('cart');
+    const cartRect = cart.getBoundingClientRect();
+
+    const isOverCart =
+        e.clientX >= cartRect.left &&
+        e.clientX <= cartRect.right &&
+        e.clientY >= cartRect.top &&
+        e.clientY <= cartRect.bottom;
+
+    if (isOverCart) {
+        const id = Number(draggedCard.dataset.id);
+        const qty = state.cart[id] ?? 0;
+
+        setState({
+            cart: { ...state.cart, [id]: qty + 1 }
+        });
+
+        console.log('Товар добавлен перетаскиванием');
+    }
+
+    draggedCard.style.transform = '';
+    draggedCard.classList.remove('dragging');
+    draggedCard = null;
 });
