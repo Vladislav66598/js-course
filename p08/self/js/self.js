@@ -15,7 +15,7 @@ function createCard(p) {
     const li = document.createElement('li')
     li.className = 'product'
     li.dataset.id = p.id
-    li.innerHTML = '<span class="name"></span> <button class="minus" data-action="minus">−</button> <b class="qty"></b> <button class="plus" data-action="plus">+</button> <button data-action="remove">Удалить</button> <button data-action="favorite">В избранное</button>'
+    li.innerHTML = '<span class="name"></span> <button class="minus" data-action="minus">−</button> <input class="qty" type="number" min="0" value="0"> <button class="plus" data-action="plus">+</button> <button data-action="remove">Удалить</button> <button data-action="favorite">В избранное</button>'
     li.querySelector('.name').textContent = `${p.name} ${p.price} ₽`
     created++
     return li
@@ -23,8 +23,8 @@ function createCard(p) {
  
 function updateCard(li, qty) {
     const qtyEl = li.querySelector('.qty')
-    if (qtyEl.textContent !== String(qty)) {   // трогаем DOM, только если нужно
-        qtyEl.textContent = qty
+    if (qtyEl.value !== String(qty)) {
+        qtyEl.value = qty;
         li.querySelector('.minus').disabled = qty === 0
         updated++
     }
@@ -68,53 +68,65 @@ document.getElementById('list').addEventListener('click', (e) => {
     if (action === 'plus') setState({ cart: { ...state.cart, [id]: qty + 1 } })
     if (action === 'minus') setState({ cart: { ...state.cart, [id]: qty - 1 } })
     if (action === 'remove') setState({cart: {...state.cart, [id]: 0}})
-    if (!state.favorites.includes(id)) {
-    setState({
-        favorites: [...state.favorites, id]
-    })
-    if (action === 'favorite') {
+   if (action === 'favorite') {
     if (state.favorites.includes(id)) {
         setState({
             favorites: state.favorites.filter(favoriteId => favoriteId !== id)
-        })
+        });
     } else {
         setState({
             favorites: [...state.favorites, id]
-        })
+        });
     }
-}
 }
 })
 document.getElementById('search').addEventListener('input', (e) => setState({ search: e.target.value }))
  
 render(state)
 
-const list = document.getElementById('list');
-const card = list.querySelector('li');
+const search = document.getElementById('search');
+let active = -1;
 
-console.log(card);
+document.addEventListener('keydown', (e) => {
+    if (e.key === '/' && document.activeElement !== search) {
+        e.preventDefault();
+        search.focus();
+        console.log('фокус в поиске');
+    }
 
-document.addEventListener('click', () => {
-    console.log('document capture');
-}, true);
+    if (e.key === 'Escape' && document.activeElement === search) {
+        search.value = '';
+        setState({ search: '' });
+        search.blur();
+        console.log('поиск очищен');
+    }
 
-list.addEventListener('click', () => {
-    console.log('list capture');
-}, true);
+    if (e.ctrlKey && e.key === 'Enter' && e.target.matches('.qty')) {
+        const li = e.target.closest('li');
+        const id = Number(li.dataset.id);
+        const amount = Number(e.target.value);
 
-card.addEventListener('click', () => {
-    console.log('card capture');
-}, true);
+        if (amount <= 0) return;
 
-card.addEventListener('click', (e) => {
-    e.stopPropagation();
-    console.log('card bubble — всплытие остановлено');
-});
+        const qty = state.cart[id] ?? 0;
 
-list.addEventListener('click', () => {
-    console.log('list bubble');
-});
+        setState({
+            cart: { ...state.cart, [id]: qty + amount }
+        });
+    }
 
-document.addEventListener('click', () => {
-    console.log('document bubble');
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    e.preventDefault();
+
+    const items = [...document.querySelectorAll('.product')];
+
+    if (items.length === 0) return;
+
+    items[active]?.classList.remove('active');
+
+    active = (active + (e.key === 'ArrowRight' ? 1 : -1) + items.length) % items.length;
+
+    items[active].classList.add('active');
+    console.log('выбран товар', items[active].dataset.id);
+}   
 });

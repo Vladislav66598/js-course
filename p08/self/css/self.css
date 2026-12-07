@@ -14,3 +14,7 @@ main { padding: 8px 32px 24px; }
 .highlight {
     color: red;
 }
+
+.product.active {
+    outline: 3px solid #1a73e8;
+}
