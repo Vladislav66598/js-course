@@ -50,18 +50,40 @@ function render(s) {
         if (list.children[index] !== li) list.insertBefore(li, list.children[index] ?? null)
     })
  
-    const count = Object.values(s.cart).reduce((a, b) => a + b, 0)
-    const total = s.products.reduce((sum, p) => sum + p.price * (s.cart[p.id] ?? 0), 0)
-    document.getElementById('count').textContent = count
-    document.getElementById('total').textContent = total
+    
     console.log(`render: создано ${created}, обновлено ${updated}`)
 }
  
 function setState(patch) {
     state = { ...state, ...patch }
     render(state)
+
+    if (patch.cart) notifyCartChanged();
 }
 
+function notifyCartChanged() {
+    const count = Object.values(state.cart).reduce((a, b) => a + b, 0);
+    const total = state.products.reduce((sum, p) => sum + p.price * (state.cart[p.id] ?? 0), 0);
+
+    const event = new CustomEvent('cart:changed', {
+    detail: { total, count }
+});
+
+    document.dispatchEvent(event);
+}
+document.addEventListener('cart:changed', (e) => {
+    document.getElementById('count').textContent = e.detail.count;
+});
+
+document.addEventListener('cart:changed', (e) => {
+    document.getElementById('sidebar-count').textContent = e.detail.count;
+    document.getElementById('sidebar-total').textContent = e.detail.total;
+    document.getElementById('total').textContent = e.detail.total;
+});
+
+document.addEventListener('cart:changed', (e) => {
+    document.title = `Каталог (${e.detail.count})`;
+});
  
 document.getElementById('list').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-action]')
