@@ -89,5 +89,32 @@ document.getElementById('search').addEventListener('input', (e) => setState({ se
  
 render(state)
 
+const list = document.getElementById('list');
+const card = list.querySelector('li');
 
+console.log(card);
 
+document.addEventListener('click', () => {
+    console.log('document capture');
+}, true);
+
+list.addEventListener('click', () => {
+    console.log('list capture');
+}, true);
+
+card.addEventListener('click', () => {
+    console.log('card capture');
+}, true);
+
+card.addEventListener('click', (e) => {
+    e.stopPropagation();
+    console.log('card bubble — всплытие остановлено');
+});
+
+list.addEventListener('click', () => {
+    console.log('list bubble');
+});
+
+document.addEventListener('click', () => {
+    console.log('document bubble');
+});
