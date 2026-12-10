@@ -234,3 +234,36 @@ document.addEventListener('pointerup', (e) => {
     draggedCard.classList.remove('dragging');
     draggedCard = null;
 });
+
+const modal = document.getElementById('modal');
+const checkout = document.getElementById('checkout');
+const closeModalButton = document.getElementById('close-modal');
+
+let modalController = null;
+let keydownCalls = 0;
+
+function openModal() {
+    modal.showModal();
+
+    modalController = new AbortController();
+
+    document.addEventListener('keydown', (e) => {
+        keydownCalls++;
+
+        document.getElementById('key-count').textContent = keydownCalls;
+
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            closeModal();
+        }
+    }, { signal: modalController.signal });
+}
+
+function closeModal() {
+    modal.close();
+    modalController.abort();
+    modalController = null;
+}
+
+checkout.addEventListener('click', openModal);
+closeModalButton.addEventListener('click', closeModal);
