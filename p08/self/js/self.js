@@ -29,9 +29,10 @@ function updateCard(li, qty) {
     const qtyEl = li.querySelector('.qty')
     if (qtyEl.value !== String(qty)) {
         qtyEl.value = qty;
-        li.querySelector('.minus').disabled = qty === 0
         updated++
     }
+
+    li.querySelector('.minus').disabled = qty === 0;
 }
 
 function render(s) {
@@ -267,3 +268,32 @@ function closeModal() {
 
 checkout.addEventListener('click', openModal);
 closeModalButton.addEventListener('click', closeModal);
+
+function testCartButtons() {
+    const card = document.querySelector('.product');
+
+    const plusButton = card.querySelector('[data-action="plus"]');
+    const minusButton = card.querySelector('[data-action="minus"]');
+
+    const id = Number(card.dataset.id);
+    const before = state.cart[id] ?? 0;
+
+    plusButton.dispatchEvent(
+    new MouseEvent('click', { bubbles: true })
+    );
+
+    console.assert(
+    state.cart[id] === before + 1,
+    'Ошибка: кнопка + работает неправильно'
+    );
+
+    minusButton.dispatchEvent(
+    new MouseEvent('click', { bubbles: true })
+    );
+
+    console.assert(
+    (state.cart[id] ?? 0) === before,
+    'Ошибка: кнопка − работает неправильно'
+    );
+}
+testCartButtons();
