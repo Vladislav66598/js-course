@@ -27,4 +27,3 @@ reg.addEventListener('invalid', (e) => {
     console.log('invalid:', e.target.name);
     reg.classList.add('was-validated');
 }, true);
-;
